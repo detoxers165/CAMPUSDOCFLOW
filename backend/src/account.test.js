@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { createUser } from './auth.js';
+import { otpStore } from './account.js';
+const file=n=>fileURLToPath(new URL(n,import.meta.url));
+
+test('codes expire, lock after five tries, cool down and work once',()=>{
+ let t=0; const s=otpStore(()=>'x'.repeat(16),()=>t);
+ let code=s.issue('k',{}); assert.match(code,/^\d{6}$/); assert.equal(s.issue('k',{}),null);
+ t=10*60e3; assert.equal(s.check('k',code),null,'expired');
+ code=s.issue('k',{}); for(let i=0;i<5;i++) s.check('k','x'); assert.equal(s.check('k',code),null,'locked');
+ t+=60e3; code=s.issue('k',{}); assert.ok(s.check('k',code)); assert.equal(s.check('k',code),null,'used');
+});
+test('register, verify email, sign in immediately and reset password by email',async t=>{
+ const mail=[];
+ const smtp=net.createServer(c=>{let data=false,buf='';c.write('220 ok\r\n');c.on('data',d=>{buf+=d;
+  if(data){if(!buf.includes('\r\n.\r\n'))return;mail.push(buf);data=false;buf='';return c.write('250 ok\r\n');}
+  let i;while((i=buf.indexOf('\r\n'))>=0){const line=buf.slice(0,i);buf=buf.slice(i+2);if(line==='DATA'){data=true;c.write('354 go\r\n');}else c.write('250 ok\r\n');}});});
+ await new Promise(r=>smtp.listen(0,'127.0.0.1',r));
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'cdf-')), old='old-password-1', fresh='new-password-2';
+ await createUser(dir,{email:'old@a.test',password:old,institution:'A College'});
+ const port=5200+Math.floor(Math.random()*300);
+ const env={...process.env,DATA_DIR:dir,UPLOAD_DIR:path.join(dir,'up'),PORT:String(port),HOST:'127.0.0.1',NODE_ENV:'test',DATABASE_URL:'',SMTP_HOST:'127.0.0.1',SMTP_PORT:String(smtp.address().port),SMTP_SECURE:'false',SMTP_USER:'',SMTP_FROM:'no-reply@a.test',OTP_SECRET:'test-secret-0123456789'};
+ const server=spawn(process.execPath,[file('./server.js')],{env});
+ t.after(async()=>{server.kill();smtp.close();await fs.rm(dir,{recursive:true,force:true});});
+ await new Promise(r=>server.stdout.once('data',r));
+ const post=(url,body,cookie='')=>fetch(`http://127.0.0.1:${port}/api/auth/${url}`,{method:'POST',headers:{'Content-Type':'application/json',cookie},body:JSON.stringify(body)});
+ const code=async n=>{while(mail.length<n)await new Promise(r=>setTimeout(r,50));return /Your code: (\d{6})/.exec(mail[n-1].replace(/=\r\n/g,''))[1];};
+ const status=async(url,body)=>(await post(url,body)).status;
+ assert.equal(await status('login',{email:'old@a.test',password:old}),200,'existing user');
+ const email='new@a.test';
+ assert.equal(await status('register',{email,password:old,name:'New Person',institution:'A College'}),200);
+ const c=await code(1);
+ assert.equal(await status('verify-email',{email,code:c==='000000'?'111111':'000000'}),400);
+ assert.equal(await status('resend',{email,purpose:'register'}),429);
+ assert.equal(await status('verify-email',{email,code:c}),200);
+ const signed=await post('login',{email,password:old,remember:true}); assert.equal(signed.status,200); assert.equal((await signed.clone().json()).email,email); assert.match(signed.headers.get('set-cookie'),/Max-Age=2592000/);
+ const cookie=signed.headers.get('set-cookie').split(';')[0];
+ assert.equal(await status('forgot',{email:'nobody@a.test'}),200);
+ assert.equal(await status('forgot',{email}),200);
+ const {resetToken}=await (await post('verify-reset',{email,code:await code(2)})).json();
+ assert.equal(await status('reset',{email,resetToken,password:fresh}),200);
+ assert.equal((await fetch(`http://127.0.0.1:${port}/api/auth/me`,{headers:{cookie}})).status,401,'old session ended');
+ assert.equal(await status('login',{email,password:old}),401);
+ assert.equal(await status('login',{email,password:fresh}),200);
+ assert.equal(mail.length,2,'no mail for unknown address');
+});

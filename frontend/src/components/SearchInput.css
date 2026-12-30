@@ -1,0 +1,52 @@
+/*
+From Uiverse.io by reglobby - https://uiverse.io/reglobby/hard-warthog-73
+MIT License, Copyright (c) reglobby (murphyy)
+*/
+.docorg-search-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.docorg-search-icon {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--doc-muted);
+  pointer-events: none;
+  transition: color 0.3s ease;
+}
+
+.docorg-search-input {
+  border: 2px solid var(--doc-border);
+  width: 100%;
+  min-width: 15em;
+  height: 2.55em;
+  padding: 0 0.85em 0 2.25em;
+  outline: none;
+  overflow: hidden;
+  background-color: var(--doc-tint);
+  color: var(--doc-ink);
+  border-radius: var(--inner-radius, 10px);
+  font-size: 0.875rem;
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    background-color 0.35s ease;
+}
+
+.docorg-search-input::placeholder {
+  color: var(--doc-muted);
+}
+
+/* Kept glow intentionally low & crisp to fit the minimalist white/light-blue theme */
+.docorg-search-input:hover,
+.docorg-search-input:focus {
+  border: 2px solid #4a9dec;
+  box-shadow: 0 0 0 3.5px rgba(74, 157, 236, 0.14);
+  background-color: var(--doc-surface);
+}
+
+.docorg-search-wrap:focus-within .docorg-search-icon,
+.docorg-search-wrap:hover .docorg-search-icon {
+  color: #2563eb;
+}

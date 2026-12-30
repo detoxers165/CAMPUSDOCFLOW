@@ -1,0 +1,64 @@
+/*
+From Uiverse.io by satyamchaudharydev - https://uiverse.io/satyamchaudharydev/shy-earwig-18
+MIT License, Copyright (c) satyamchaudharydev (satyam)
+*/
+.docorg-theme-switch {
+  display: inline-block;
+  --width-of-switch: 3.35em;
+  --height-of-switch: 1.9em;
+  --size-of-icon: 1.34em;
+  --slider-offset: 0.28em;
+  position: relative;
+  width: var(--width-of-switch);
+  height: var(--height-of-switch);
+  flex: none;
+}
+
+.docorg-theme-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.docorg-theme-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #e6eefb;
+  border: 1px solid #cbdcf7;
+  transition: 0.35s ease;
+  border-radius: 30px;
+}
+
+.docorg-theme-slider:before {
+  position: absolute;
+  content: '';
+  height: var(--size-of-icon, 1.34em);
+  width: var(--size-of-icon, 1.34em);
+  border-radius: 999px;
+  left: var(--slider-offset, 0.28em);
+  top: 50%;
+  transform: translateY(-50%);
+  background: linear-gradient(40deg, #f59e0b, #fbbf24 70%);
+  box-shadow: 0 1px 4px rgba(245, 158, 11, 0.35);
+  transition: 0.35s ease;
+}
+
+.docorg-theme-switch input:checked + .docorg-theme-slider {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+.docorg-theme-switch input:checked + .docorg-theme-slider:before {
+  left: calc(100% - (var(--size-of-icon, 1.32em) + var(--slider-offset, 0.28em)));
+  background: #1e293b;
+  box-shadow:
+    inset -3px -2px 5px -2px #8983f7,
+    inset -9px -3.5px 0 0 #a3dafb;
+}
+
+.docorg-theme-switch input:focus-visible + .docorg-theme-slider {
+  outline: 2px solid var(--doc-brand);
+  outline-offset: 2px;
+}
