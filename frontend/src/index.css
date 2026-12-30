@@ -1,0 +1,344 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --color-canvas: #f3f7ff;
+  --color-surface: #ffffff;
+  --color-skywash: #eaf2ff;
+  --color-brand: #2563eb;
+  --color-brand-hover: #1d4ed8;
+  --color-brand-soft: #dbeafe;
+  --color-navy: #172554;
+  --color-ink: #0f172a;
+  --color-muted: #5b6b84;
+  --color-ok: #15966a;
+  --color-warn: #d97706;
+  --color-bad: #dc2626;
+}
+
+:root {
+  color-scheme: light;
+  --doc-bg: #f3f7ff;
+  --doc-surface: #ffffff;
+  --doc-surface-soft: #f8fbff;
+  --doc-tint: #eaf2ff;
+  --doc-border: #dbe7fb;
+  --doc-border-strong: #bfdbfe;
+  --doc-ink: #0f172a;
+  --doc-muted: #5b6b84;
+  --doc-brand: #2563eb;
+  --doc-brand-hover: #1d4ed8;
+  --doc-brand-soft: rgba(37, 99, 235, 0.1);
+}
+
+html.dark {
+  color-scheme: dark;
+  --doc-bg: #0b1220;
+  --doc-surface: #111b2e;
+  --doc-surface-soft: #152238;
+  --doc-tint: #192944;
+  --doc-border: #1e2f4d;
+  --doc-border-strong: #2a436d;
+  --doc-ink: #f1f5f9;
+  --doc-muted: #94a3b8;
+  --doc-brand: #3b82f6;
+  --doc-brand-hover: #60a5fa;
+  --doc-brand-soft: rgba(59, 130, 246, 0.16);
+}
+
+body {
+  background-color: var(--doc-bg);
+  color: var(--doc-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+
+/* Subtle thin scrollbar for queue & preview panes */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--doc-border-strong) transparent;
+}
+
+/* Minimalist white / light-blue card & control primitives with Concentric Border Radius math */
+@layer components {
+  .concentric-scope {
+    --outer-radius: 16px;
+    --container-padding: 16px;
+    --border-width: 1px;
+    --inner-default-radius: 10px;
+    --_gap: calc(var(--container-padding) + var(--border-width));
+    --_base: calc(var(--outer-radius) - var(--_gap));
+    --_floor: calc(var(--outer-radius) * 0.5);
+    --_t: clamp(0, calc((var(--_gap) - var(--_floor)) / (var(--outer-radius) * 1.5)), 1);
+    --_recovered: calc(var(--_floor) + (var(--inner-default-radius) - var(--_floor)) * var(--_t));
+    --inner-radius: max(var(--_base), var(--_recovered));
+  }
+
+  .concentric-sub {
+    --sub-outer: var(--inner-radius, 10px);
+    --sub-padding: 12px;
+    --sub-border: 1px;
+    --sub-default-radius: 7px;
+    --_sub-gap: calc(var(--sub-padding) + var(--sub-border));
+    --_sub-base: calc(var(--sub-outer) - var(--_sub-gap));
+    --_sub-floor: calc(var(--sub-outer) * 0.5);
+    --_sub-t: clamp(0, calc((var(--_sub-gap) - var(--_sub-floor)) / (var(--sub-outer) * 1.5)), 1);
+    --_sub-recovered: calc(var(--_sub-floor) + (var(--sub-default-radius) - var(--_sub-floor)) * var(--_sub-t));
+    --sub-radius: max(var(--_sub-base), var(--_sub-recovered));
+    border-radius: var(--sub-outer);
+  }
+
+  .card {
+    --outer-radius: 16px;
+    --container-padding: 16px;
+    --border-width: 1px;
+    --inner-default-radius: 10px;
+    --_gap: calc(var(--container-padding) + var(--border-width));
+    --_base: calc(var(--outer-radius) - var(--_gap));
+    --_floor: calc(var(--outer-radius) * 0.5);
+    --_t: clamp(0, calc((var(--_gap) - var(--_floor)) / (var(--outer-radius) * 1.5)), 1);
+    --_recovered: calc(var(--_floor) + (var(--inner-default-radius) - var(--_floor)) * var(--_t));
+    --inner-radius: max(var(--_base), var(--_recovered));
+
+    background-color: var(--doc-surface);
+    border: var(--border-width) solid var(--doc-border);
+    border-radius: var(--outer-radius);
+    padding: var(--container-padding);
+  }
+
+  .card-soft {
+    --sub-outer: var(--inner-radius, 11px);
+    --sub-padding: 12px;
+    --sub-border: 1px;
+    --sub-default-radius: 7px;
+    --_sub-gap: calc(var(--sub-padding) + var(--sub-border));
+    --_sub-base: calc(var(--sub-outer) - var(--_sub-gap));
+    --_sub-floor: calc(var(--sub-outer) * 0.5);
+    --_sub-t: clamp(0, calc((var(--_sub-gap) - var(--_sub-floor)) / (var(--sub-outer) * 1.5)), 1);
+    --_sub-recovered: calc(var(--_sub-floor) + (var(--sub-default-radius) - var(--_sub-floor)) * var(--_sub-t));
+    --sub-radius: max(var(--_sub-base), var(--_sub-recovered));
+
+    background-color: var(--doc-surface-soft);
+    border: var(--sub-border) solid var(--doc-border);
+    border-radius: var(--sub-outer);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: var(--inner-radius, 9px);
+    padding: 7px 13px;
+    font-size: 13.5px;
+    font-weight: 500;
+    border: 1px solid var(--doc-border);
+    background-color: var(--doc-surface);
+    color: var(--doc-ink);
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 120ms ease,
+      color 160ms ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background-color: var(--doc-tint);
+    border-color: var(--doc-border-strong);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn.primary {
+    background-color: var(--doc-brand);
+    border-color: var(--doc-brand);
+    color: #ffffff;
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    background-color: var(--doc-brand-hover);
+    border-color: var(--doc-brand-hover);
+  }
+}
+
+/* Magic UI View Transitions API support for AnimatedThemeToggler */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-magicui-theme-vt='active']::view-transition-group(root) {
+  animation-duration: var(--magicui-theme-toggle-vt-duration);
+}
+
+html[data-magicui-theme-vt='active']::view-transition-new(root) {
+  clip-path: var(--magicui-theme-vt-clip-from);
+}
+
+/* Micro-interaction 1: Laser scan over document preview only while AI runs */
+.docorg-laser-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 54px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(37, 99, 235, 0.08) 55%,
+    rgba(59, 130, 246, 0.24) 94%,
+    rgba(37, 99, 235, 0.92) 98%,
+    rgba(96, 165, 250, 0.95) 100%
+  );
+  border-bottom: 2px solid #2563eb;
+  box-shadow: 0 3px 14px rgba(37, 99, 235, 0.32);
+  animation: docorg-laser-sweep 1.85s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes docorg-laser-sweep {
+  0% {
+    transform: translateY(-20px);
+  }
+  100% {
+    transform: translateY(360px);
+  }
+}
+
+/* Micro-interaction 2: Active border beam only while AI verification runs */
+@property --docorg-beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.docorg-active-beam {
+  position: relative;
+}
+
+.docorg-active-beam::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: calc(var(--outer-radius, 16px) + 1.5px);
+  padding: 2px;
+  background: conic-gradient(
+    from var(--docorg-beam-angle),
+    transparent 0deg 260deg,
+    rgba(96, 165, 250, 0.4) 295deg,
+    #2563eb 335deg,
+    #38bdf8 355deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: docorg-beam-spin 2.1s linear infinite;
+}
+
+@keyframes docorg-beam-spin {
+  to {
+    --docorg-beam-angle: 360deg;
+  }
+}
+
+/* Micro-interaction 3: Duplicate detection shake */
+@keyframes docorg-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.docorg-shake {
+  animation: docorg-shake 340ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Micro-interaction 4: Check outcome subtle feedback */
+@keyframes docorg-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  70% {
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.docorg-check-pop {
+  animation: docorg-check-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes docorg-amber-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(217, 119, 6, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.18);
+  }
+}
+
+.docorg-uncertain-pulse {
+  animation: docorg-amber-pulse 1.3s ease-in-out 2;
+}
+
+/* Micro-interaction 5: Lightweight skeleton placeholder */
+@keyframes docorg-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.docorg-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--doc-tint) 25%,
+    var(--doc-border) 50%,
+    var(--doc-tint) 75%
+  );
+  background-size: 200% 100%;
+  animation: docorg-skeleton-shimmer 1.35s ease-in-out infinite;
+  border-radius: var(--inner-radius, 8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docorg-laser-beam,
+  .docorg-active-beam::before,
+  .docorg-shake,
+  .docorg-check-pop,
+  .docorg-uncertain-pulse,
+  .docorg-skeleton {
+    animation: none !important;
+  }
+}

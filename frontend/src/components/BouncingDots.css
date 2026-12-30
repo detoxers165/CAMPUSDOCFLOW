@@ -1,0 +1,59 @@
+/* Full-width bouncing dots row matched to the CampusDocFlow blue loading bar palette */
+.docorg-bouncing-dots {
+  --bd-duration: 1.4s;
+  --bd-dim: #bfdbfe;
+  --bd-bright: #2563eb;
+  --bd-glow: rgba(37, 99, 235, 0.35);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5%;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.dark .docorg-bouncing-dots {
+  --bd-dim: #1e3a8a;
+  --bd-bright: #3b82f6;
+  --bd-glow: rgba(59, 130, 246, 0.45);
+}
+
+.docorg-bouncing-dot {
+  flex: 1 1 0%;
+  max-width: 7px;
+  aspect-ratio: 1 / 1;
+  border-radius: 999px;
+  background-color: var(--bd-dim);
+  opacity: 0.65;
+  transform: translateY(0) scale(0.76);
+  animation: docorg-bounce-dot var(--bd-duration) ease-in-out infinite;
+  will-change: transform, opacity, background-color;
+}
+
+@keyframes docorg-bounce-dot {
+  0%,
+  75%,
+  100% {
+    transform: translateY(0) scale(0.76);
+    background-color: var(--bd-dim);
+    opacity: 0.65;
+    box-shadow: none;
+  }
+
+  35% {
+    transform: translateY(-3px) scale(1.22);
+    background-color: var(--bd-bright);
+    opacity: 1;
+    box-shadow: 0 0 8px var(--bd-glow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docorg-bouncing-dot {
+    animation: none;
+    background-color: var(--bd-bright);
+    opacity: 0.85;
+    transform: none;
+  }
+}

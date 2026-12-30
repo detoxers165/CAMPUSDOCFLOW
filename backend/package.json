@@ -1,0 +1,28 @@
+{
+  "name": "campusdocflow-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon --watch src src/server.js",
+    "start": "node src/server.js",
+    "check-ai": "node src/check-ai.js",
+    "create-user": "node src/create-user.js",
+    "approve-user": "node src/approve-user.js",
+    "test": "node --test",
+    "check": "node --check src/server.js && node --check src/ai.js && node --check src/rules.js && node --check src/report.js && node --check src/verification.js && node --check src/auth.js && node --check src/db.js && node --check src/storage.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "multer": "^2.5.0",
+    "nodemailer": "^11.4.1",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.13.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
